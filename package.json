@@ -5,6 +5,6 @@
   "devDependencies": {
     "@slidev/cli": "^53.2.1",
     "@slidev/theme-default": "^0.25.0",
-    "playwright-chromium": "^1.65.1"
+    "playwright-chromium": "^1.65.2"
   }
 }
