@@ -1203,6 +1203,11 @@ Repères : même infra, trois façons de l'écrire · extraits des démos du rep
 </div>
 </div>
 
+<div class="nuance">
+<p><b>Le changé par git, gratuit</b> : <code>--filter-affected</code> est dans la CLI open source (MIT). Une unité supprimée ? <code>--filter-allow-destroy</code> planifie sa destruction. Avec Terramate, il faut détruire <i>avant</i> de supprimer le code.</p>
+<p><b>Le payant</b> : seulement la CI clé en main, Terragrunt Scale, au-delà de 25 unités.</p>
+</div>
+
 <p class="fixline">La vraie différence : le platform engineering. Et Terramate sait orchestrer un repo Terragrunt.</p>
 
 <p class="links"><a href="https://github.com/gruntwork-io/terragrunt">github.com/gruntwork-io/terragrunt</a> · <a href="https://docs.terragrunt.com/">docs.terragrunt.com</a></p>
@@ -1222,7 +1227,7 @@ Le tableau complet, à dire si on a le temps :
 | CI clé en main | Terragrunt Scale (payant au-delà de 25 unités) | à outiller soi-même |
 | Point fort | partir de zéro | reprendre l'existant : `create --all-terraform` |
 
-Repères : pas une guerre de religion · deux philosophies : envelopper vs orchestrer · on peut combiner
+Repères : pas une guerre de religion · deux philosophies : envelopper vs orchestrer · on peut combiner · le filtrage est gratuit des deux côtés, seule la CI toute faite de Terragrunt est payante
 
 - Le vrai point fort de Terragrunt : `dependency` qui passe les outputs d'une unité à l'autre. Chez Terramate, l'équivalent (output sharing) existe mais reste à part ; on fait souvent avec des data sources ou du remote state.
 - Le vrai point fort de Terramate : la détection par git, et le fait que le code reste du Terraform standard. Un nouvel arrivant lit du Terraform, pas un DSL.

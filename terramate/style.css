@@ -67,3 +67,8 @@
 .map.cmp td.ko:before{content:"✗ ";color:var(--brick);font-weight:800}
 .map.cmp .me{background:var(--accent-bg)}
 .map.cmp th.me{color:var(--accent)}
+.nuance{margin-top:.9rem;border-left:3px solid var(--ochre);background:var(--ochre-bg);border-radius:0 6px 6px 0;padding:.45rem .8rem;font-size:.82rem;line-height:1.4}
+.nuance p{margin:0}
+.nuance p+p{margin-top:.25rem}
+.nuance b{font-family:Archivo,sans-serif}
+.nuance code{font-size:.85em}
