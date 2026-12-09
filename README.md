@@ -5,6 +5,7 @@ Les supports de mes talks, en [Slidev](https://sli.dev). Un dossier = un talk.
 | Talk | Événement |
 |---|---|
 | [`migrer-sur-scaleway`](./migrer-sur-scaleway) | REX meetup — *Une randonnée pas si tranquille : migrer sur Scaleway* (GCP → Scaleway, 2026) |
+| [`mise`](./mise) | *mise : est-ce que ça peut le faire ? OUI.* Tools, env, tasks, daemons, bootstrap, CI : un outil pour tout faire (2026) |
 
 ## Prérequis
 
