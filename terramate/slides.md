@@ -971,27 +971,27 @@ Repères : on a vu ce que fait Terramate · maintenant : qu'est-ce qu'on aurait 
 <p class="sub">dans le repo, en CLI : quoi lancer, dans quel ordre, avec quel code</p>
 <ul>
 <li><b>Terramate</b> · <b>Terragrunt</b> · <b>Atmos</b> · Terraspace</li>
-<li>Terraform Stacks, côté HCP Terraform</li>
+<li>Terraform Stacks, côté HCP Terraform (payant)</li>
 </ul>
 </div>
 <div style="--c:var(--ochre)">
 <h3>Exécuter</h3>
 <p class="sub">plan sur la MR, apply, droits, historique, verrous</p>
 <ul>
-<li>Atlantis · OpenTaco (ex-Digger)</li>
-<li>HCP Terraform · Spacelift · env0 · Scalr</li>
+<li>Atlantis · OpenTaco : open source</li>
+<li>et des plateformes SaaS, payantes</li>
 </ul>
 </div>
 </div>
 
-<p class="fixline">On compare la première famille. La seconde ne la remplace pas : elle l'exécute.</p>
+<p class="fixline">On compare la première famille, en open source. La seconde ne la remplace pas : elle l'exécute.</p>
 
 <!--
 Repères : deux questions différentes · « comment j'organise mon code et l'ordre » vs « où et par qui tournent les plans » · on peut combiner
 
 - Atlantis : Apache-2.0, projet CNCF Sandbox depuis juin 2024, v0.50.0 en novembre 2026. Il commente les plans sur les PR.
 - Digger s'appelle OpenTaco depuis novembre 2025 (MIT).
-- HCP Terraform, Spacelift, env0, Scalr : des SaaS. Ils exécutent, gardent l'historique, gèrent les droits. Certains savent lancer Terragrunt ou des stacks Terramate.
+- Les SaaS (HCP Terraform, Spacelift, env0, Scalr…) sont payants : volontairement pas détaillés, le talk ne parle que de solutions gratuites. Ne les citer que si la question vient.
 - Le message : choisir Terramate ou Terragrunt ne dispense pas de choisir où ça tourne. Chez nous : Terramate dans la CI qu'on avait déjà.
 -->
 
@@ -1073,7 +1073,7 @@ Repères : honnêteté d'abord · OpenTofu a supprimé une bonne raison de gén�
 </div>
 </div>
 
-<p class="fixline">Le natif de HashiCorp, mais côté plateforme. Déjà sur HCP Terraform ? Regardez-le en premier.</p>
+<p class="fixline">La réponse native de HashiCorp, mais payante : hors du périmètre de ce talk.</p>
 
 <p class="links"><a href="https://developer.hashicorp.com/terraform/language/stacks">developer.hashicorp.com/terraform/language/stacks</a></p>
 
@@ -1363,7 +1363,7 @@ Repères : la slide à prendre en photo · Terramate n'a pas toutes les cases ·
 <div style="--c:var(--brick)"><h3>Atmos</h3><p class="sub">tout décrire en YAML</p><ul><li>config hiérarchique, héritage</li><li>Helmfile, Packer, Ansible aussi</li><li>très actif</li></ul></div>
 </div>
 
-<p class="fixline">Déjà sur HCP Terraform : Terraform Stacks. Et on peut combiner : Terramate sait orchestrer un repo Terragrunt.</p>
+<p class="fixline">Les quatre sont gratuits. Et on peut combiner : Terramate sait orchestrer un repo Terragrunt.</p>
 
 <!--
 Repères : pas de gagnant absolu · le critère qui tranche : le point de départ (existant ou zéro) et qui écrit l'infra (la plateforme seule, ou les équipes aussi)
@@ -1371,7 +1371,7 @@ Repères : pas de gagnant absolu · le critère qui tranche : le point de dépar
 - Reprendre un existant : Terramate pose une stack sur chaque root module (`terramate create --all-terraform`), sans réécrire une ligne. C'est notre cas, et c'est là qu'il est le plus fort.
 - Partir de zéro avec beaucoup d'environnements identiques : Terragrunt est confortable, et son `dependency` est plus simple que tout ce qu'on bricole ailleurs.
 - `terramate create --all-terragrunt` : Terramate orchestre un repo Terragrunt existant (ordre et changé suivent les dépendances Terragrunt). Ça dépanne.
-- Les quatre se combinent avec une plateforme d'exécution (Atlantis, HCP Terraform, Spacelift…).
+- Les quatre se combinent avec un exécuteur open source (Atlantis, OpenTaco) ou simplement la CI qu'on a déjà.
 -->
 
 ---
