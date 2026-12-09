@@ -955,7 +955,7 @@ layout: section
 <h1>Est-ce qu'on a besoin de Terramate ?</h1>
 
 <!--
-**⏱ Chapitre 4 : ~10 min.** Le natif d'abord, puis les concurrents, puis le comparatif et le choix.
+**⏱ Chapitre 4 : ~14 min.** La carte de l'écosystème, le natif, les concurrents, puis trois comparatifs (organiser, exécuter, plateforme) et le choix.
 
 Repères : on a vu ce que fait Terramate · maintenant : qu'est-ce qu'on aurait sans lui, et avec les autres ? · pas une guerre de religion
 -->
@@ -963,36 +963,26 @@ Repères : on a vu ce que fait Terramate · maintenant : qu'est-ce qu'on aurait 
 ---
 
 <p class="eyebrow">Avant de comparer</p>
-<h1>Deux familles d'outils</h1>
+<h1>Où se place Terramate ?</h1>
 
-<div class="choices" style="grid-template-columns:1fr 1fr;margin-top:1rem">
-<div style="--c:var(--accent)">
-<h3>Organiser et orchestrer</h3>
-<p class="sub">dans le repo, en CLI : quoi lancer, dans quel ordre, avec quel code</p>
-<ul>
-<li><b>Terramate</b> · <b>Terragrunt</b> · <b>Atmos</b> · Terraspace</li>
-<li>Terraform Stacks, côté HCP Terraform (payant)</li>
-</ul>
-</div>
-<div style="--c:var(--ochre)">
-<h3>Exécuter</h3>
-<p class="sub">plan sur la MR, apply, droits, historique, verrous</p>
-<ul>
-<li>Atlantis · OpenTaco : open source</li>
-<li>et des plateformes SaaS, payantes</li>
-</ul>
-</div>
+<div class="eco">
+<div class="row"><span class="lay">Décrire l'infra<small>le langage</small></span><span class="cells"><span>Terraform · OpenTofu</span><span class="alt">autre langage : Pulumi · <s>CDKTF</s></span><span class="alt">autre modèle : Crossplane</span></span></div>
+<div class="row hl"><span class="lay">Organiser, orchestrer<small>une CLI, dans le repo</small></span><span class="cells"><span class="me">Terramate</span><span>Terragrunt</span><span>Atmos</span><span>Terraspace</span><span>le natif</span></span></div>
+<div class="row"><span class="lay">Exécuter sur la MR<small>plan, apply, verrous</small></span><span class="cells"><span>votre CI</span><span>Atlantis</span><span>OpenTaco</span><span>Terrateam</span></span></div>
+<div class="row"><span class="lay">Une plateforme<small>auto-hébergée</small></span><span class="cells"><span>Terrakube</span><span>OTF</span><span class="alt">dans Kubernetes : Burrito · Tofu Controller</span></span></div>
+<div class="row paid"><span class="lay">SaaS payants<small>pour mémoire</small></span><span class="cells"><span>HCP Terraform et Stacks · Spacelift · env0 · Scalr · Terramate Cloud · Terragrunt Scale</span></span></div>
 </div>
 
-<p class="fixline">On compare la première famille, en open source. La seconde ne la remplace pas : elle l'exécute.</p>
+<p class="fixline">Terramate occupe une ligne. On le combine avec une ligne du dessous : chez nous, la CI qu'on avait déjà.</p>
 
 <!--
-Repères : deux questions différentes · « comment j'organise mon code et l'ordre » vs « où et par qui tournent les plans » · on peut combiner
+Repères : quatre étages · on compare étage par étage, Terramate toujours en première colonne · les SaaS existent, payants, volontairement pas détaillés
 
-- Atlantis : Apache-2.0, projet CNCF Sandbox depuis juin 2024, v0.50.0 en novembre 2026. Il commente les plans sur les PR.
-- Digger s'appelle OpenTaco depuis novembre 2025 (MIT).
-- Les SaaS (HCP Terraform, Spacelift, env0, Scalr…) sont payants : volontairement pas détaillés, le talk ne parle que de solutions gratuites. Ne les citer que si la question vient.
-- Le message : choisir Terramate ou Terragrunt ne dispense pas de choisir où ça tourne. Chez nous : Terramate dans la CI qu'on avait déjà.
+- Décrire l'infra : Terraform (BUSL, 1.17.3) et OpenTofu (MPL-2.0, 1.13.11). Pulumi (Apache-2.0) sait convertir un projet Terraform (`pulumi convert --from terraform`). CDKTF : arrêté par HashiCorp le 10 décembre 2025, repo archivé. Crossplane : diplômé CNCF en novembre 2025, ses providers AWS/Azure/GCP sont générés depuis les providers Terraform (Upjet). Hors sujet ici : autre langage ou autre modèle.
+- Organiser : ce qu'on a comparé jusqu'ici. Terraform Stacks y serait, mais seulement dans HCP Terraform.
+- Exécuter sur la MR : plan commenté, apply, verrous entre MR. Atlantis (CNCF Sandbox), OpenTaco (ex-Digger, renommé en novembre 2025), Terrateam (en train de devenir « Stategraph » : le repo redirige, la 4.0 de décembre 2026 fusionne les deux).
+- Plateforme : l'équivalent auto-hébergé de HCP Terraform (workspaces, runs, registre, UI) : Terrakube, OTF. Ou des opérateurs GitOps dans Kubernetes : Burrito, Tofu Controller (Flux).
+- SaaS : HCP Terraform, Spacelift, env0, Scalr, Terramate Cloud, Terragrunt Scale. Payants (parfois un palier gratuit) : pas détaillés, le talk ne parle que de solutions gratuites.
 -->
 
 ---
@@ -1327,33 +1317,70 @@ Repères : Cloud Posse, Apache-2.0 · des composants (root modules) et des stack
 
 ---
 
-<p class="eyebrow">Le comparatif</p>
-<h1>Chacun son point fort</h1>
+<p class="eyebrow">Le comparatif · 1/3</p>
+<h1>Organiser : chacun son point fort</h1>
 
 <table class="map cmp">
-<thead><tr><th></th><th>Natif</th><th>Terragrunt</th><th class="me">Terramate</th><th>Atmos</th><th>Terraspace</th></tr></thead>
+<thead><tr><th></th><th class="me">Terramate</th><th>Terragrunt</th><th>Atmos</th><th>Terraspace</th><th>Natif</th></tr></thead>
 <tbody>
-<tr><td>Le code reste du Terraform</td><td class="ok">oui</td><td class="mid">+ <code>terragrunt.hcl</code></td><td class="ok me">oui, + généré</td><td class="mid">+ YAML</td><td class="mid">+ ERB</td></tr>
-<tr><td>L'ordre entre root modules</td><td class="ko">script</td><td class="ok">dependency</td><td class="ok me">after / before</td><td class="ok">dependencies</td><td class="ok">déduit</td></tr>
-<tr><td>Les vrais outputs du state</td><td class="mid">remote_state</td><td class="ok">oui</td><td class="mid me">expérimental</td><td class="ok">oui</td><td class="ok">oui</td></tr>
-<tr><td>Ne lancer que le changé</td><td class="ko">non</td><td class="ok">--filter-affected</td><td class="ok me">--changed, modules suivis</td><td class="mid">modules à déclarer</td><td class="ko">non</td></tr>
-<tr><td>Backend et providers, une fois</td><td class="mid">OpenTofu : variables</td><td class="ok">generate</td><td class="ok me">generate_hcl</td><td class="ok">généré</td><td class="ok">compilé</td></tr>
-<tr><td>Ce qui tourne est relu en MR</td><td class="ok">oui</td><td class="ko">généré à l'exécution</td><td class="ok me">commité</td><td class="ko">backend généré</td><td class="ko">cache ignoré</td></tr>
-<tr><td>Self-service avec formulaire</td><td class="ko">non</td><td class="mid">stacks, sans formulaire</td><td class="ok me">bundles + ui</td><td class="mid">scaffold, expérimental</td><td class="ko">non</td></tr>
-<tr><td>Maturité</td><td class="ok">stable</td><td class="ok">1.x depuis mars 2026</td><td class="mid me">0.17, mineures cassantes</td><td class="ok">très actif</td><td class="ko">peu actif</td></tr>
-<tr><td>Licence</td><td>BUSL · MPL-2.0</td><td>MIT</td><td class="me">MPL-2.0</td><td>Apache-2.0</td><td>Apache-2.0</td></tr>
+<tr><td>Le code reste du Terraform</td><td class="ok me">oui, + généré</td><td class="mid">+ <code>terragrunt.hcl</code></td><td class="mid">+ YAML</td><td class="mid">+ ERB</td><td class="ok">oui</td></tr>
+<tr><td>Reprendre l'existant</td><td class="ok me">--all-terraform</td><td class="mid">un fichier par dossier</td><td class="mid">YAML + workspaces</td><td class="mid">à déplacer</td><td>—</td></tr>
+<tr><td>L'ordre entre root modules</td><td class="ok me">after / before</td><td class="ok">dependency</td><td class="ok">dependencies</td><td class="ok">déduit</td><td class="ko">script</td></tr>
+<tr><td>Les vrais outputs du state</td><td class="mid me">expérimental</td><td class="ok">oui</td><td class="ok">oui</td><td class="ok">oui</td><td class="mid">remote_state</td></tr>
+<tr><td>Ne lancer que le changé</td><td class="ok me">--changed + modules</td><td class="ok">--filter-affected</td><td class="mid">modules à déclarer</td><td class="ko">non</td><td class="ko">non</td></tr>
+<tr><td>Backend, une seule fois</td><td class="ok me">generate_hcl</td><td class="ok">generate</td><td class="ok">généré</td><td class="ok">compilé</td><td class="mid">variables (OpenTofu)</td></tr>
+<tr><td>Ce qui tourne est relu</td><td class="ok me">commité</td><td class="ko">généré à l'exécution</td><td class="ko">backend généré</td><td class="ko">cache ignoré</td><td class="ok">oui</td></tr>
+<tr><td>Self-service, formulaire</td><td class="ok me">bundles + ui</td><td class="mid">stacks, sans form.</td><td class="mid">scaffold, expérim.</td><td class="ko">non</td><td class="ko">non</td></tr>
+<tr><td>Maturité</td><td class="mid me">0.17, ruptures</td><td class="ok">1.x depuis mars 2026</td><td class="ok">très actif</td><td class="ko">peu actif</td><td class="ok">stable</td></tr>
+<tr><td>Licence</td><td class="me">MPL-2.0</td><td>MIT</td><td>Apache-2.0</td><td>Apache-2.0</td><td>BUSL · MPL-2.0</td></tr>
 </tbody>
 </table>
 
 <!--
 Repères : la slide à prendre en photo · Terramate n'a pas toutes les cases · lire par ligne, pas par colonne
 
-- Lire la colonne Terramate : fort sur le changé, la génération relue et le self-service. Plus faible sur les outputs (expérimental) et la maturité (0.x).
+- Reprendre l'existant (testé) : `terramate create --all-terraform` pose un `stack.tm.hcl` dans chaque root module, sans toucher un `.tf`, backend compris ; le code écrit à la main et le code généré vivent dans le même dossier. Terragrunt : un `terragrunt.hcl` sans `source` par dossier marche, mais aucune commande ne les crée tous, et son modèle (module + `inputs`) pousse à restructurer. Atmos : on pointe `base_path` sur le dossier existant, mais chaque composant se déclare en YAML, et Atmos passe sur un workspace `<stack>-<composant>` : le state existant n'est plus trouvé sans le régler. Terraspace : marche tel quel, une fois déplacé dans `app/stacks/`.
+- Lire la colonne Terramate : fort sur l'existant, le changé, la génération relue et le self-service. Plus faible sur les outputs (expérimental) et la maturité (0.x).
 - Terragrunt : le plus solide sur les outputs et la stabilité (1.x, garanties de compatibilité). Le code exécuté n'est pas relu.
 - Atmos : le plus complet fonctionnellement, mais tout passe par du YAML, et un module local doit être déclaré pour être vu par `describe affected`.
 - Natif : le meilleur sur la lisibilité et la relecture. Tout le reste est à écrire.
 - Terraspace : pour mémoire ; dernière version en octobre 2025.
 - Versions regardées : Terraform 1.17, OpenTofu 1.13, Terragrunt 1.2.4, Terramate 0.17.4, Atmos 1.235, Terraspace 2.2.20 (décembre 2026).
+-->
+
+---
+
+<p class="eyebrow">Le comparatif · 2/3</p>
+<h1>Exécuter : qui lance le plan ?</h1>
+
+<table class="map cmp">
+<thead><tr><th></th><th class="me">Terramate + votre CI</th><th>Atlantis</th><th>OpenTaco</th><th>Terrateam</th></tr></thead>
+<tbody>
+<tr><td>Ce qu'on opère</td><td class="ok me">rien de plus</td><td class="mid">un serveur, des webhooks</td><td class="mid">un backend, ou des verrous cloud</td><td class="mid">un serveur, + la CI</td></tr>
+<tr><td>Où tournent les plans</td><td class="ok me">votre CI</td><td class="mid">sur le serveur</td><td class="ok">votre CI</td><td class="ok">votre CI</td></tr>
+<tr><td>Le plan commenté sur la MR</td><td class="mid me">action tierce</td><td class="ok">oui</td><td class="ok">oui</td><td class="ok">oui</td></tr>
+<tr><td>Ne lancer que le changé</td><td class="ok me">git, modules suivis</td><td class="mid">globs <code>when_modified</code></td><td class="mid">globs par projet</td><td class="mid">globs <code>when_modified</code></td></tr>
+<tr><td>L'ordre entre states</td><td class="ok me">after / before</td><td class="ok"><code>depends_on</code></td><td class="ok">layering</td><td class="ok">layered runs</td></tr>
+<tr><td>Les verrous entre MR</td><td class="ko me">non</td><td class="ok">dossier + workspace</td><td class="ok">par projet</td><td class="ok">par dossier</td></tr>
+<tr><td>Apply avant ou après merge</td><td class="mid me">ce que fait la CI</td><td class="mid">avant seulement</td><td class="ok">les deux</td><td class="ok">les deux</td></tr>
+<tr><td>Le drift, gratuit</td><td class="ko me">Cloud, payant</td><td class="mid">expérimental</td><td class="mid">sans backend</td><td class="ok">planifié</td></tr>
+<tr><td>Les politiques (OPA)</td><td class="mid me">conftest à brancher</td><td class="ok">conftest intégré</td><td class="ok">conftest</td><td class="ok">OPA</td></tr>
+<tr><td>Licence</td><td class="me">MPL-2.0</td><td>Apache-2.0 · CNCF</td><td>MIT + <code>ee/</code> fermé</td><td>MPL-2.0 + modules payants</td></tr>
+</tbody>
+</table>
+
+<p class="fixline">Terramate seul tient tant que la CI suffit. Les verrous entre MR, c'est leur métier.</p>
+
+<!--
+Repères : ici Terramate n'est pas chez lui · il n'est pas un exécuteur (« Terramate is not a CI/CD platform », dans sa doc) · la ligne qui compte : les verrous entre MR
+
+- Terramate + CI : le blueprint officiel GitHub Actions commente le plan avec une action tierce (`marocchino/sticky-pull-request-comment`), tronqué à 65 536 caractères. Le drift et les politiques sont dans Terramate Cloud. Pas de verrou entre MR : deux MR sur la même stack, c'est le verrou du state qui tranche, au moment de l'apply.
+- Atlantis : v0.50.0 (novembre 2026), Apache-2.0, CNCF Sandbox depuis juin 2024. Un serveur Go qui reçoit les webhooks et lance lui-même les plans. Verrou par dossier + workspace, du plan jusqu'au merge. Apply avant merge (commentaire `atlantis apply`). Drift en expérimental depuis la 0.50. Conftest intégré.
+- OpenTaco : ex-Digger, renommé le 7 novembre 2025 (le repo reste `diggerhq/digger`). Les jobs tournent dans votre CI ; un backend auto-hébergeable, ou un mode « sans backend » avec les verrous dans DynamoDB, GCS ou Azure Tables. Open core : cœur MIT, dossier `ee/` sous licence propriétaire.
+- Terrateam : 4.0.4 (décembre 2026), MPL-2.0 sauf des modules payants (RBAC, CODEOWNERS, gates d'approbation). En train de devenir « Stategraph » : le repo redirige. Serveur auto-hébergé, jobs sur vos runners GitHub Actions ou GitLab CI. Drift planifié dans l'édition open source.
+- Détecter le changé : les trois exécuteurs partent de globs de fichiers ; Terramate part du graphe git, modules locaux compris. C'est pour ça qu'on les combine : Terramate dit quoi lancer.
+- Terragrunt + Atlantis : `terragrunt-atlantis-config` (transcend-io) n'est plus maintenu, le fork actif est `dbccompany/terragrunt-atlantis-config`. Côté Terramate, pas d'intégration Atlantis documentée (la page est « à venir » dans la doc).
+- Sources : docs dans les repos, décembre 2026. Je n'ai pas fait tourner ces trois outils : comparaison sur la doc.
 -->
 
 ---
@@ -1376,7 +1403,7 @@ Repères : pas de gagnant absolu · le critère qui tranche : le point de dépar
 - Reprendre un existant : Terramate pose une stack sur chaque root module (`terramate create --all-terraform`), sans réécrire une ligne. C'est notre cas, et c'est là qu'il est le plus fort.
 - Partir de zéro avec beaucoup d'environnements identiques : Terragrunt est confortable, et son `dependency` est plus simple que tout ce qu'on bricole ailleurs.
 - `terramate create --all-terragrunt` : Terramate orchestre un repo Terragrunt existant (ordre et changé suivent les dépendances Terragrunt). Ça dépanne.
-- Les quatre se combinent avec un exécuteur open source (Atlantis, OpenTaco) ou simplement la CI qu'on a déjà.
+- Les quatre se combinent avec un étage du dessous : la CI qu'on a déjà, un exécuteur open source (Atlantis, OpenTaco, Terrateam) pour les verrous entre MR, ou une plateforme (Terrakube, OTF, Burrito, Tofu Controller) si on veut une UI et des runs centralisés.
 -->
 
 ---
