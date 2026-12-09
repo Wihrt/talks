@@ -83,3 +83,4 @@
 .eco .cells>span.me{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:750}
 .eco .cells>span.alt{color:var(--muted);border-style:dashed}
 .eco .row.paid .cells>span{border:0;background:transparent;padding-left:0;color:var(--muted)}
+.map.cmp th small{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:.62rem;color:var(--muted)}

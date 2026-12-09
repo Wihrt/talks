@@ -1385,6 +1385,39 @@ Repères : ici Terramate n'est pas chez lui · il n'est pas un exécuteur (« Te
 
 ---
 
+<p class="eyebrow">Le comparatif · 3/3</p>
+<h1>Une plateforme : il faut l'héberger</h1>
+
+<table class="map cmp">
+<thead><tr><th></th><th class="me">Terramate + CI</th><th>Terrakube<br><small>façon HCP</small></th><th>OTF<br><small>façon HCP</small></th><th>Burrito<br><small>Kubernetes</small></th><th>Tofu Controller<br><small>Flux</small></th></tr></thead>
+<tbody>
+<tr><td>Ce qu'on opère</td><td class="ok me">rien de plus</td><td class="ko">Postgres, Redis, S3…</td><td class="mid">serveur + Postgres</td><td class="mid">opérateur + bucket</td><td class="mid">contrôleur Flux</td></tr>
+<tr><td>Le plan sur la MR</td><td class="mid me">action tierce</td><td class="ok">commentaire</td><td class="mid">statut seulement</td><td class="ok">commentaire</td><td class="ok">Branch Planner</td></tr>
+<tr><td>Le changé seul</td><td class="ok me">git, modules suivis</td><td class="mid">filtre par workspace</td><td class="mid">filtre par workspace</td><td class="mid">chemins par layer</td><td class="mid">par source Flux</td></tr>
+<tr><td>L'ordre entre states</td><td class="ok me">after / before</td><td class="ok">run triggers</td><td class="ok">run triggers</td><td>non documenté</td><td class="ok"><code>dependsOn</code></td></tr>
+<tr><td>Le drift</td><td class="ko me">Cloud, payant</td><td class="mid">à monter, par template</td><td class="ko">non</td><td class="ok">plan en continu</td><td class="ok">oui</td></tr>
+<tr><td>Les politiques (OPA)</td><td class="mid me">conftest à brancher</td><td class="ok">intégré</td><td class="ko">non</td><td class="ko">non natif</td><td>non documenté</td></tr>
+<tr><td>UI, registre privé</td><td class="ko me">non (Cloud)</td><td class="ok">les deux</td><td class="ok">les deux</td><td class="mid">UI, pas de registre</td><td class="ko">non</td></tr>
+<tr><td>Terragrunt</td><td class="ok me">oui</td><td class="ko">non</td><td class="ko">non</td><td class="ok">oui</td><td>non documenté</td></tr>
+<tr><td>Licence, activité</td><td class="me">MPL-2.0 · actif</td><td>Apache-2.0 · très actif</td><td>MPL-2.0 · calme</td><td>Apache-2.0 · 0.x</td><td>Apache-2.0 · Flux</td></tr>
+</tbody>
+</table>
+
+<p class="fixline">Une UI et des runs centralisés, au prix d'un service à opérer.</p>
+
+<!--
+Repères : deux modèles · « HCP Terraform chez soi » (Terrakube, OTF) ou « GitOps dans Kubernetes » (Burrito, Tofu Controller) · le prix : un service à opérer, avec sa base et ses mises à jour
+
+- Terrakube : 2.34.3 (novembre 2026), Apache-2.0, très actif. API, UI, executor, registre et Dex, plus PostgreSQL, Redis et un stockage objet. Plan commenté sur les MR GitHub, GitLab et Bitbucket (pas Azure DevOps). Run triggers et partage de state entre workspaces depuis la 2.34. OPA intégré depuis la 2.34. Le drift est un modèle à monter (planification + template + Slack). Pas de Terragrunt.
+- OTF : v0.6.3 (juin 2026), MPL-2.0. Un binaire `otfd` + PostgreSQL. Statut de commit sur la MR, pas de commentaire de plan. Run triggers depuis la 0.6.0, mais pas encore documentés. Pas de drift, pas d'OPA. Dernier commit en juillet 2026 : à surveiller.
+- Burrito : v0.15.0 (octobre 2026), Apache-2.0, par Padok. Opérateur Kubernetes (CRD TerraformRepository, TerraformLayer), un bucket pour les plans et les logs, votre backend reste le vôtre. Plan commenté sur GitHub et GitLab, drift par plan en continu (remédiation auto expérimentale). Terraform, OpenTofu et Terragrunt. La vue des dépendances est « pas encore implémentée ».
+- Tofu Controller : v0.17.0 (novembre 2026), Apache-2.0, ex-Weave tf-controller. Un CRD Terraform dans Flux. `dependsOn` entre objets, outputs passés par des Secrets. Branch Planner pour les plans sur les MR. Mode drift seul possible. Pas d'UI (CLI `tfctl`). State par défaut dans un Secret Kubernetes.
+- « non documenté » : rien trouvé dans la doc, ça ne veut pas dire « impossible ».
+- Sources : docs dans les repos (AzBuilder/docs, leg100/otf, padok-team/burrito, flux-iac/tofu-controller), décembre 2026. Comparaison sur la doc, pas en production.
+-->
+
+---
+
 <p class="eyebrow">Alors, lequel ?</p>
 <h1>Ça dépend de votre point de départ</h1>
 
