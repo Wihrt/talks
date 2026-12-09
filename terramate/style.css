@@ -51,3 +51,19 @@
 .mini-list li{margin-bottom:.35rem}
 .links{margin:.4rem 0 0;font-family:Archivo,sans-serif;font-size:.75rem;color:var(--muted)}
 .links a{color:var(--accent)}
+/* chapitre 4 : trois écritures, comparatif */
+.cols-3{display:grid;grid-template-columns:1.1fr 1.36fr .84fr;gap:.6rem;align-items:start;margin-top:.3rem}
+.cols-3>div{min-width:0}
+.cols-3 .lbl{text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-family:Archivo,sans-serif;font-size:.68rem;font-weight:700;margin:0 0 .2rem}
+.cols-3 .note{font-size:.75rem;color:var(--muted);margin:.2rem 0 0}
+.cols-3 .note code{font-size:.9em}
+.map.cmp{font-size:.74rem;margin-top:.4rem}
+.map.cmp td{padding:.26rem .45rem}
+.map.cmp td:first-child{font-family:Archivo,sans-serif;font-weight:650}
+.map.cmp code{font-size:.9em;padding:0 .2em}
+.map.cmp td.ok:before{content:"✓ ";color:var(--accent);font-weight:800}
+.map.cmp td.mid:before{content:"~ ";color:var(--ochre);font-weight:800}
+.map.cmp td.ko{color:var(--muted)}
+.map.cmp td.ko:before{content:"✗ ";color:var(--brick);font-weight:800}
+.map.cmp .me{background:var(--accent-bg)}
+.map.cmp th.me{color:var(--accent)}

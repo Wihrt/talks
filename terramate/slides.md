@@ -246,7 +246,7 @@ Repères : un binaire Go, rien à installer côté runtime · trois questions, e
 
 - Différence clé avec Terragrunt : Terramate n'enveloppe pas Terraform. Il ne réécrit pas la commande, il ne remplace pas `terraform`. On lance `terramate run -- terraform plan`, ou `tofu`, ou `tflint`, ou n'importe quoi.
 - Le code généré est commité dans le repo : ce qui est relu en MR, c'est ce qui tourne. Pas de génération cachée à l'exécution.
-- Version utilisée pour ce talk : 0.17.3.
+- Version utilisée pour ce talk : 0.17.3, démo rejouée en 0.17.4 (dernière version, novembre 2026).
 -->
 
 ---
@@ -951,11 +951,232 @@ Si le TUI pose problème en live : le sed du README fait la même chose.
 layout: section
 ---
 
-<p class="eyebrow">Pour finir</p>
-<h1>Le reste du paysage</h1>
+<p class="eyebrow">Chapitre 4</p>
+<h1>Est-ce qu'on a besoin de Terramate ?</h1>
 
 <!--
-**⏱ Fin : ~3 min**
+**⏱ Chapitre 4 : ~10 min.** Le natif d'abord, puis les concurrents, puis le comparatif et le choix.
+
+Repères : on a vu ce que fait Terramate · maintenant : qu'est-ce qu'on aurait sans lui, et avec les autres ? · pas une guerre de religion
+-->
+
+---
+
+<p class="eyebrow">Avant de comparer</p>
+<h1>Deux familles d'outils</h1>
+
+<div class="choices" style="grid-template-columns:1fr 1fr;margin-top:1rem">
+<div style="--c:var(--accent)">
+<h3>Organiser et orchestrer</h3>
+<p class="sub">dans le repo, en CLI : quoi lancer, dans quel ordre, avec quel code</p>
+<ul>
+<li><b>Terramate</b> · <b>Terragrunt</b> · <b>Atmos</b> · Terraspace</li>
+<li>Terraform Stacks, côté HCP Terraform</li>
+</ul>
+</div>
+<div style="--c:var(--ochre)">
+<h3>Exécuter</h3>
+<p class="sub">plan sur la MR, apply, droits, historique, verrous</p>
+<ul>
+<li>Atlantis · OpenTaco (ex-Digger)</li>
+<li>HCP Terraform · Spacelift · env0 · Scalr</li>
+</ul>
+</div>
+</div>
+
+<p class="fixline">On compare la première famille. La seconde ne la remplace pas : elle l'exécute.</p>
+
+<!--
+Repères : deux questions différentes · « comment j'organise mon code et l'ordre » vs « où et par qui tournent les plans » · on peut combiner
+
+- Atlantis : Apache-2.0, projet CNCF Sandbox depuis juin 2024, v0.50.0 en novembre 2026. Il commente les plans sur les PR.
+- Digger s'appelle OpenTaco depuis novembre 2025 (MIT).
+- HCP Terraform, Spacelift, env0, Scalr : des SaaS. Ils exécutent, gardent l'historique, gèrent les droits. Certains savent lancer Terragrunt ou des stacks Terramate.
+- Le message : choisir Terramate ou Terragrunt ne dispense pas de choisir où ça tourne. Chez nous : Terramate dans la CI qu'on avait déjà.
+-->
+
+---
+
+<p class="eyebrow">Et sans outil ?</p>
+<h1>Terraform natif, en 2026</h1>
+
+<div class="cols-code" style="margin-top:.4rem">
+<div>
+<p class="lbl">stacks/kubernetes/main.tf · OpenTofu ≥ 1.8</p>
+
+```hcl
+variable "stack" { type = string }
+
+terraform {
+  backend "s3" {
+    bucket = "acme-tfstate"
+    key    = "${var.stack}/terraform.tfstate"
+  }
+}
+
+module "cluster" {
+  source = "${local.modules}/cluster"
+}
+```
+
+<p class="muted" style="font-size:.8rem;margin:.2rem 0 0"><code>tofu init -var stack=kubernetes</code>, dans chaque dossier.</p>
+</div>
+<div>
+<p class="lbl">Ce que le natif sait faire</p>
+<ul class="yesno" style="font-size:1rem">
+<li class="y">variables dans le backend et la source</li>
+<li class="y"><code>-exclude</code>, <code>import</code>, <code>removed</code>, verrou S3</li>
+</ul>
+<p class="lbl" style="margin-top:.9rem">Ce qu'il ne fait toujours pas</p>
+<ul class="yesno" style="font-size:1rem">
+<li class="n">l'ordre entre root modules</li>
+<li class="n">ne lancer que le changé</li>
+<li class="n">une base demandée par une équipe</li>
+</ul>
+</div>
+</div>
+
+<p class="fixline">Le natif a rattrapé une partie de la génération. Pas l'orchestration.</p>
+
+<!--
+Repères : honnêteté d'abord · OpenTofu a supprimé une bonne raison de générer le backend · mais le reste du chapitre 1 reste à écrire soi-même
+
+- Testé avec OpenTofu 1.13.11 : variable dans le `path` du backend et local dans la `source` d'un module, `tofu init -var stack=kubernetes` crée bien `.state/kubernetes/terraform.tfstate`.
+- OpenTofu : variables et locals dans le backend et les sources de modules depuis la 1.8 (juillet 2024), « avec des limitations » (valeurs connues à l'init). `-exclude` depuis la 1.9. Variables `const` en 1.12.
+- Terraform : variables `const` dans `source` et `version` des modules depuis la 1.15 (avril 2026). Pas de variables dans le bloc `backend` à ce jour (1.17.3) : on reste sur `-backend-config` ou la génération.
+- Ce qui reste dupliqué : le bloc `backend` lui-même, les providers, les versions, dans chaque dossier. Et la valeur de `stack` à passer à chaque `init`.
+- Ce qui reste à écrire : l'ordre (le script de CI), la liste des dossiers à planifier pour une MR, le self-service.
+- Si vous avez cinq root modules et une équipe : le natif plus un script suffit. Vraiment.
+-->
+
+---
+
+<p class="eyebrow">La réponse de HashiCorp</p>
+<h1>Et Terraform Stacks ?</h1>
+
+<div class="cols-code" style="margin-top:.6rem">
+<div>
+<p class="lbl">Ce qu'il fait bien</p>
+<ul class="yesno" style="font-size:1.1rem">
+<li class="y">l'ordre et les outputs entre composants</li>
+<li class="y">les changements différés</li>
+<li class="y">un état isolé par déploiement</li>
+</ul>
+</div>
+<div>
+<p class="lbl">Ce qui coince</p>
+<ul class="yesno" style="font-size:1.1rem">
+<li class="n">seulement dans HCP Terraform</li>
+<li class="n">facturé à la ressource gérée</li>
+<li class="n">aucun équivalent dans OpenTofu</li>
+</ul>
+</div>
+</div>
+
+<p class="fixline">Le natif de HashiCorp, mais côté plateforme. Déjà sur HCP Terraform ? Regardez-le en premier.</p>
+
+<p class="links"><a href="https://developer.hashicorp.com/terraform/language/stacks">developer.hashicorp.com/terraform/language/stacks</a></p>
+
+<!--
+Repères : GA depuis HashiConf 2025 · des composants (`.tfcomponent.hcl`) et des déploiements (`.tfdeploy.hcl`) · c'est HCP Terraform qui orchestre, pas la CLI
+
+- Les fichiers : `*.tfcomponent.hcl` (blocs `component` : un module et ses `inputs`), `*.tfdeploy.hcl` (blocs `deployment`, un état isolé chacun). L'ancienne extension `.tfstack.hcl` de la bêta n'est plus supportée.
+- Changements différés : un composant qui dépend d'un autre pas encore créé (des CRD avant les ressources Kubernetes, par exemple) est planifié en plusieurs passes, automatiquement.
+- La commande `terraform stacks` est dans la CLI depuis la 1.13 (août 2025), mais elle pilote HCP Terraform : pas d'exécution locale autonome.
+- Facturation : le RUM (ressources gérées) des Stacks s'ajoute à celui des workspaces depuis la GA. Limites documentées : 20 déploiements, 100 composants, 10 000 ressources par Stack. Les deployment groups personnalisés sont réservés au plan Premium.
+- OpenTofu n'a rien d'équivalent (rien dans les changelogs jusqu'à la 1.13).
+- Je ne l'ai pas utilisé en production : je ne le compare que sur la doc.
+-->
+
+---
+
+<p class="eyebrow">Le même besoin, trois écritures</p>
+<h1>Le cluster après le réseau, le backend une fois</h1>
+
+<div class="cols-3 code-sm">
+<div>
+<p class="lbl">Natif</p>
+
+```hcl
+# kubernetes/main.tf
+terraform {
+  backend "s3" {
+    key = "${var.stack}/tfstate"
+  }
+}
+
+data "terraform_remote_state" "reseau" {
+  backend = "s3"
+  config  = { key = "reseau/tfstate" }
+}
+
+locals {
+  reseau = data.terraform_remote_state.reseau
+}
+
+module "cluster" {
+  source = "../../modules/cluster"
+  vpc_id = local.reseau.outputs.vpc_id
+}
+```
+
+<p class="note">L'ordre : dans le script de CI.</p>
+</div>
+<div>
+<p class="lbl">Terragrunt</p>
+
+```hcl
+# kubernetes/terragrunt.hcl
+include "root" {
+  path = find_in_parent_folders("root.hcl")
+}
+
+terraform {
+  source = "../../../modules/cluster"
+}
+
+dependency "reseau" {
+  config_path  = "../reseau"
+  mock_outputs = { vpc_id = "vpc-mock" }
+}
+
+inputs = {
+  vpc_id = dependency.reseau.outputs.vpc_id
+}
+```
+
+<p class="note">Backend dans <code>root.hcl</code>, généré à l'exécution.</p>
+</div>
+<div>
+<p class="lbl">Terramate</p>
+
+```hcl
+# kubernetes/stack.tm.hcl
+stack {
+  name  = "kubernetes"
+  tags  = ["socle", "kubernetes"]
+  after = ["tag:reseau"]
+}
+```
+
+```hcl
+# kubernetes/main.tf : du Terraform pur
+module "cluster" {
+  source = "../../../modules/cluster"
+}
+```
+
+<p class="note">Backend : un <code>generate_hcl</code> à la racine, commité.</p>
+</div>
+</div>
+
+<!--
+Repères : même infra, trois façons de l'écrire · extraits des démos du repo · regardez où est la dépendance, et où est le backend
+
+- Natif : le lien est une lecture à l'exécution (`terraform_remote_state`), l'ordre n'est écrit nulle part. Le backend est paramétré (OpenTofu), mais répété dans chaque dossier.
+- Terragrunt : un `terragrunt.hcl` par unité, qui remplace l'appel direct à Terraform. `dependency` ordonne ET passe le vrai output. Le prix : un DSL en plus, et le code réellement exécuté n'existe qu'à l'exécution.
+- Terramate : un `stack.tm.hcl` à côté d'un `main.tf` standard. `after` ordonne, mais ne passe pas d'output (data source, remote state, ou l'output sharing expérimental). Le backend est généré une fois pour toutes, et commité.
+- Les trois tournent dans `terramate/demo*`, même scénario.
 -->
 
 ---
@@ -1101,6 +1322,60 @@ Repères : Cloud Posse, Apache-2.0 · des composants (root modules) et des stack
 
 ---
 
+<p class="eyebrow">Le comparatif</p>
+<h1>Chacun son point fort</h1>
+
+<table class="map cmp">
+<thead><tr><th></th><th>Natif</th><th>Terragrunt</th><th class="me">Terramate</th><th>Atmos</th><th>Terraspace</th></tr></thead>
+<tbody>
+<tr><td>Le code reste du Terraform</td><td class="ok">oui</td><td class="mid">+ <code>terragrunt.hcl</code></td><td class="ok me">oui, + généré</td><td class="mid">+ YAML</td><td class="mid">+ ERB</td></tr>
+<tr><td>L'ordre entre root modules</td><td class="ko">script</td><td class="ok">dependency</td><td class="ok me">after / before</td><td class="ok">dependencies</td><td class="ok">déduit</td></tr>
+<tr><td>Les vrais outputs du state</td><td class="mid">remote_state</td><td class="ok">oui</td><td class="mid me">expérimental</td><td class="ok">oui</td><td class="ok">oui</td></tr>
+<tr><td>Ne lancer que le changé</td><td class="ko">non</td><td class="ok">--filter-affected</td><td class="ok me">--changed, modules suivis</td><td class="mid">modules à déclarer</td><td class="ko">non</td></tr>
+<tr><td>Backend et providers, une fois</td><td class="mid">OpenTofu : variables</td><td class="ok">generate</td><td class="ok me">generate_hcl</td><td class="ok">généré</td><td class="ok">compilé</td></tr>
+<tr><td>Ce qui tourne est relu en MR</td><td class="ok">oui</td><td class="ko">généré à l'exécution</td><td class="ok me">commité</td><td class="ko">backend généré</td><td class="ko">cache ignoré</td></tr>
+<tr><td>Self-service avec formulaire</td><td class="ko">non</td><td class="mid">stacks, sans formulaire</td><td class="ok me">bundles + ui</td><td class="mid">scaffold, expérimental</td><td class="ko">non</td></tr>
+<tr><td>Maturité</td><td class="ok">stable</td><td class="ok">1.x depuis mars 2026</td><td class="mid me">0.17, mineures cassantes</td><td class="ok">très actif</td><td class="ko">peu actif</td></tr>
+<tr><td>Licence</td><td>BUSL · MPL-2.0</td><td>MIT</td><td class="me">MPL-2.0</td><td>Apache-2.0</td><td>Apache-2.0</td></tr>
+</tbody>
+</table>
+
+<!--
+Repères : la slide à prendre en photo · Terramate n'a pas toutes les cases · lire par ligne, pas par colonne
+
+- Lire la colonne Terramate : fort sur le changé, la génération relue et le self-service. Plus faible sur les outputs (expérimental) et la maturité (0.x).
+- Terragrunt : le plus solide sur les outputs et la stabilité (1.x, garanties de compatibilité). Le code exécuté n'est pas relu.
+- Atmos : le plus complet fonctionnellement, mais tout passe par du YAML, et un module local doit être déclaré pour être vu par `describe affected`.
+- Natif : le meilleur sur la lisibilité et la relecture. Tout le reste est à écrire.
+- Terraspace : pour mémoire ; dernière version en octobre 2025.
+- Versions regardées : Terraform 1.17, OpenTofu 1.13, Terragrunt 1.2.4, Terramate 0.17.4, Atmos 1.235, Terraspace 2.2.20 (décembre 2026).
+-->
+
+---
+
+<p class="eyebrow">Alors, lequel ?</p>
+<h1>Ça dépend de votre point de départ</h1>
+
+<div class="choices">
+<div style="--c:var(--muted)"><h3>Natif</h3><p class="sub">quelques root modules, une équipe</p><ul><li>OpenTofu et ses variables</li><li>un script de CI pour l'ordre</li><li>rien de plus à apprendre</li></ul></div>
+<div style="--c:var(--ochre)"><h3>Terragrunt</h3><p class="sub">partir de zéro, beaucoup d'environnements</p><ul><li>les vrais outputs entre unités</li><li>1.x, stable</li><li>un DSL, assumé</li></ul></div>
+<div style="--c:var(--accent)"><h3>Terramate</h3><p class="sub">un mono-repo existant qui grossit</p><ul><li>CI sur le changé</li><li>du code généré, relu</li><li>du self-service pour les équipes</li></ul></div>
+<div style="--c:var(--brick)"><h3>Atmos</h3><p class="sub">tout décrire en YAML</p><ul><li>config hiérarchique, héritage</li><li>Helmfile, Packer, Ansible aussi</li><li>très actif</li></ul></div>
+</div>
+
+<p class="fixline">Déjà sur HCP Terraform : Terraform Stacks. Et on peut combiner : Terramate sait orchestrer un repo Terragrunt.</p>
+
+<!--
+Repères : pas de gagnant absolu · le critère qui tranche : le point de départ (existant ou zéro) et qui écrit l'infra (la plateforme seule, ou les équipes aussi)
+
+- Reprendre un existant : Terramate pose une stack sur chaque root module (`terramate create --all-terraform`), sans réécrire une ligne. C'est notre cas, et c'est là qu'il est le plus fort.
+- Partir de zéro avec beaucoup d'environnements identiques : Terragrunt est confortable, et son `dependency` est plus simple que tout ce qu'on bricole ailleurs.
+- `terramate create --all-terragrunt` : Terramate orchestre un repo Terragrunt existant (ordre et changé suivent les dépendances Terragrunt). Ça dépanne.
+- Les quatre se combinent avec une plateforme d'exécution (Atlantis, HCP Terraform, Spacelift…).
+-->
+
+---
+
 <p class="eyebrow">À retenir</p>
 <h1>Trois fois oui, à la carte</h1>
 
@@ -1152,7 +1427,7 @@ Repères : on n'adopte pas tout d'un coup · orchestration d'abord, c'est le plu
 Repères : à laisser affichée pendant les questions · tout est dans le repo du talk
 
 - Chaque démo a un `prepare.sh` et un README avec le scénario et une section « Différences avec Terramate », tirée des tests.
-- Versions testées : Terramate 0.17.3, Terragrunt 1.1.6, Terraspace 2.2.20 (Ruby 3.3), Atmos 1.232.0, OpenTofu 1.10.
+- Versions testées : Terramate 0.17.3 (rejouée en 0.17.4), Terragrunt 1.1.6 (rejouée en 1.2.4), Terraspace 2.2.20 (Ruby 3.3), Atmos 1.232.0, OpenTofu 1.10 (rejouée en 1.13.11).
 -->
 
 ---

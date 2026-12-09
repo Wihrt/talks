@@ -2,7 +2,7 @@
 
 Un repo Terramate autonome : un socle (réseau, Kubernetes) et des espaces d'équipe créés en self-service par un bundle Terramate. Tout tourne hors ligne : OpenTofu avec des `terraform_data` et un backend local, aucun compte cloud.
 
-Testé avec Terramate 0.17.3 et OpenTofu 1.10. Il faut les deux dans le `PATH`, par exemple :
+Testé avec Terramate 0.17.3 et OpenTofu 1.10, rejoué en décembre 2026 avec Terramate 0.17.4 et OpenTofu 1.13.11. Il faut les deux dans le `PATH`, par exemple :
 
 ```sh
 mise use -g terramate@0.17.3 opentofu@1.10

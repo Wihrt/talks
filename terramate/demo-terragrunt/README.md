@@ -2,7 +2,7 @@
 
 La même infrastructure que la démo Terramate, modélisée avec Terragrunt, pour comparer côte à côte : un socle (réseau, Kubernetes), une zone partagée (Paris) et un espace d'équipe (stockage, base) qui consomme le `subnet_id` de la zone. Tout tourne hors ligne : OpenTofu avec des `terraform_data` et un backend local, aucun compte cloud.
 
-Testé avec Terragrunt 1.1.6 et OpenTofu 1.10. Il faut les deux dans le `PATH`, par exemple :
+Testé avec Terragrunt 1.1.6 et OpenTofu 1.10, rejoué en décembre 2026 avec Terragrunt 1.2.4 et OpenTofu 1.13.11. Il faut les deux dans le `PATH`, par exemple :
 
 ```sh
 mise use -g terragrunt@1.1.6 opentofu@1.10
