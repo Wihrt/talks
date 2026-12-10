@@ -6,7 +6,7 @@ Les supports de mes talks, en [Slidev](https://sli.dev). Un dossier = un talk.
 |---|---|
 | [`migrer-sur-scaleway`](./migrer-sur-scaleway) | REX meetup — *Une randonnée pas si tranquille : migrer sur Scaleway* (GCP → Scaleway, 2026) |
 | [`terramate`](./terramate) | Talk technique — *Terramate : orchestrer, générer, industrialiser son Terraform* (avec une [démo](./terramate/demo)) |
-| [`mise`](./mise) | *mise : est-ce que ça peut le faire ? OUI.* Tools, env, tasks, daemons, bootstrap, CI : un outil pour tout faire (2026) |
+| [`mise`](./mise) | *mise : est-ce que ça peut le faire ? OUI.* Tools, env, tasks, daemons, bootstrap, CI : un outil pour tout faire (2026, avec une [démo](./mise/demo)) |
 
 ## Prérequis
 

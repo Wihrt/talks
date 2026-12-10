@@ -49,6 +49,53 @@ Repères : OBS aujourd'hui · Terramate en prod chez Additi : tout le SI sur Sca
 -->
 ---
 
+<p class="eyebrow">Pour partir du même endroit</p>
+<h1>Terraform, en une minute</h1>
+
+<div class="cols-code code-sm">
+<div>
+
+```hcl
+terraform {
+  required_providers {
+    scaleway = { source = "scaleway/scaleway" }
+  }
+}
+
+resource "scaleway_object_bucket" "logs" {
+  name = "boutique-logs"
+}
+
+output "bucket" {
+  value = scaleway_object_bucket.logs.name
+}
+```
+
+</div>
+<div class="mini" style="grid-template-columns:1fr 1fr;gap:.6rem;font-size:.8rem">
+<div><b>1 · Décrire</b><p>L'état voulu, en HCL : des <code>resource</code>, des <code>variable</code>, des <code>output</code>.</p></div>
+<div><b>2 · <code>init</code></b><p>Télécharge les providers : un plugin par API (Scaleway, AWS…).</p></div>
+<div><b>3 · <code>plan</code></b><p>Compare le code au réel : ce qui sera créé, modifié, détruit.</p></div>
+<div><b>4 · <code>apply</code></b><p>Applique le plan, et note le résultat dans le state.</p></div>
+</div>
+</div>
+
+<p class="fixline">Déclaratif : on dit <em>quoi</em>, Terraform calcule <em>comment</em> et dans quel ordre.</p>
+
+<!--
+**⏱ ~1 min.** Pour celles et ceux qui n'ont jamais touché à Terraform. Si toute la salle lève la main à « qui fait du Terraform ? », passer vite.
+
+Repères : de l'infra décrite en code · versionnée dans git · relue en MR comme du code · le plan avant d'agir
+
+- Déclaratif : on ne dit pas « crée un bucket », on dit « il existe un bucket qui s'appelle boutique-logs ». Relancer `apply` sans rien changer ne fait rien.
+- Le provider : un plugin par API, téléchargé par `init` depuis le registre. Des milliers existent (clouds, Kubernetes, GitHub, Datadog…).
+- Le plan : la ligne qui compte, c'est le résumé `Plan: 1 to add, 0 to change, 0 to destroy.` C'est ce qu'on relit en MR.
+- L'ordre : Terraform construit un graphe à partir des références (ici, l'output lit le bucket). On y revient : c'est ce graphe qui s'arrête au root module.
+- OpenTofu : le fork open source de Terraform (Linux Foundation), même langage, mêmes commandes (`tofu plan`). Tout ce qui suit vaut pour les deux.
+-->
+
+---
+
 <p class="eyebrow">Terraform, tout seul</p>
 <h1>Root module, module, state</h1>
 
@@ -75,7 +122,7 @@ modules/
 <p class="fixline">Terraform travaille sur un root module à la fois.</p>
 
 <!--
-**⏱ Le contexte : ~9 min**
+**⏱ Le contexte : ~10 min** (avec la slide d'avant)
 
 Repères : trois mots, et c'est tout ce qu'il faut pour la suite · l'unité de travail de Terraform, c'est le root module · une commande, un dossier, un state
 

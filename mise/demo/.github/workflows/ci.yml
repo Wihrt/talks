@@ -1,0 +1,19 @@
+# GitHub Actions : la CI ne décrit pas comment tester, elle lance les tasks.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      API_TOKEN: ${{ secrets.API_TOKEN }}   # la variable obligatoire de [env]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                     # --affected compare avec la branche cible
+      - uses: jdx/mise-action@v5             # installe mise, les tools, met en cache
+      - run: mise run lint
+      - run: mise run --affected test        # seulement les projets touchés

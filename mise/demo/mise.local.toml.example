@@ -1,0 +1,3 @@
+# À copier en mise.local.toml : ce fichier n'est jamais commité.
+[env]
+API_TOKEN = "demo-1234567890"
