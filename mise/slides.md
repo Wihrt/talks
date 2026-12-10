@@ -1401,25 +1401,7 @@ Repères : expérimental = activez en connaissance de cause · épinglez · la c
 
 ---
 
-<svg class="ring-bg" viewBox="0 0 600 600" aria-hidden="true">
-<defs>
-<linearGradient id="or" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#7a4b0b"/><stop offset=".22" stop-color="#f7d77f"/><stop offset=".45" stop-color="#b07a12"/><stop offset=".62" stop-color="#fff0b3"/><stop offset=".82" stop-color="#c48a1a"/><stop offset="1" stop-color="#6b3f08"/>
-</linearGradient>
-<radialGradient id="braise" cx=".5" cy=".5" r=".5">
-<stop offset=".55" stop-color="#ff7a1a" stop-opacity="0"/><stop offset=".72" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
-</radialGradient>
-<filter id="feu" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<path id="inscription" d="M300,300 m-200,0 a200,200 0 1,1 400,0 a200,200 0 1,1 -400,0"/>
-</defs>
-<g transform="translate(0 120) scale(1 .6)">
-<circle cx="300" cy="300" r="290" fill="url(#braise)"/>
-<circle cx="300" cy="300" r="200" fill="none" stroke="url(#or)" stroke-width="58"/>
-<circle cx="300" cy="300" r="226" fill="none" stroke="#fff6d0" stroke-opacity=".45" stroke-width="3"/>
-<circle cx="300" cy="300" r="173" fill="none" stroke="#3b2205" stroke-opacity=".35" stroke-width="5"/>
-<text class="ring-txt" filter="url(#feu)"><textPath href="#inscription" textLength="1250" lengthAdjust="spacing">[tools] · [env] · [tasks] · [deps] · [daemons] · [hooks] · [bootstrap] · mise.lock ·</textPath></text>
-</g>
-</svg>
+<img class="ring-bg" src="./anneau-unique.png" alt="">
 
 <p class="eyebrow">Récapitulatif</p>
 <h1>Un fichier pour les contrôler tous !</h1>
@@ -1438,6 +1420,8 @@ Repères : expérimental = activez en connaissance de cause · épinglez · la c
 <tr><td>CI reproductible</td><td class="rm">setup-*, scripts de CI</td><td class="cmd"><code>mise.lock</code>, mise-action</td><td><span class="tag t-ok">stable</span></td></tr>
 </tbody>
 </table>
+
+<p class="credit">Anneau : Peter J. Yost, <a href="https://commons.wikimedia.org/wiki/File:One_Ring_Blender_Render.png">Wikimedia Commons</a>, CC BY-SA 4.0</p>
 
 <!--
 Repères : la slide à prendre en photo · stable vs expérimental · tout tient dans mise.toml
