@@ -72,3 +72,15 @@
 .nuance p+p{margin-top:.25rem}
 .nuance b{font-family:Archivo,sans-serif}
 .nuance code{font-size:.85em}
+.eco{display:grid;gap:.45rem;margin-top:.7rem}
+.eco .row{display:grid;grid-template-columns:11rem 1fr;align-items:center;gap:1rem;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:.45rem .8rem}
+.eco .row.hl{border-color:var(--accent);background:var(--accent-bg)}
+.eco .row.paid{opacity:.6;border-style:dashed;background:transparent}
+.eco .lay{font-family:Archivo,sans-serif;font-weight:750;font-size:.95rem;line-height:1.15}
+.eco .lay small{display:block;color:var(--muted);font-weight:500;font-size:.68rem;letter-spacing:.02em}
+.eco .cells{display:flex;flex-wrap:wrap;gap:.4rem}
+.eco .cells>span{font-family:Archivo,sans-serif;font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:.1rem .65rem;background:var(--bg)}
+.eco .cells>span.me{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:750}
+.eco .cells>span.alt{color:var(--muted);border-style:dashed}
+.eco .row.paid .cells>span{border:0;background:transparent;padding-left:0;color:var(--muted)}
+.map.cmp th small{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:.62rem;color:var(--muted)}
