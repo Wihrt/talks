@@ -1,0 +1,4 @@
+# Profil « staging » : mise -E staging … ou MISE_ENV=staging
+[env]
+LOG_LEVEL = "debug"
+API_PORT = "3100"

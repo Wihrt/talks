@@ -126,3 +126,11 @@ html.dark {
 .three code { font-size: .8rem; }
 .three p { margin: .3rem 0 0; color: var(--muted); font-size: .9rem; }
 .tight { --slidev-code-font-size: 12px; }
+.ring-bg{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:46rem;height:auto;opacity:.26;pointer-events:none;z-index:0}
+html.dark .ring-bg{opacity:.36}
+.ring-txt{font-family:Literata,Georgia,serif;font-style:italic;font-size:21px;letter-spacing:.06em;fill:#ff6a00}
+.ring-bg~*{position:relative;z-index:1}
+.steps{display:grid;grid-template-columns:2rem 11rem 1fr;gap:.7rem .6rem;align-items:baseline;margin-top:1rem;font-size:1rem}
+.steps .n{color:var(--accent);font-family:Archivo,sans-serif;font-weight:800}
+.steps b{font-family:Archivo,sans-serif}
+.steps span{color:var(--muted)}

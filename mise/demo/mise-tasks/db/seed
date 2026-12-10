@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Recharge le catalogue de démo (Bash)"
+#USAGE flag "--vide" help="Vide le stock au lieu de le remplir"
+set -euo pipefail
+if [ "${usage_vide:-false}" = "true" ]; then
+  echo "Stock vidé dans $CATALOGUE (pour de faux)"
+else
+  echo "Catalogue rechargé : $(grep -c '"id"' "$CATALOGUE") produits"
+fi

@@ -1172,20 +1172,33 @@ depends = ["install"]
 run = "…slidev build…"
 ```
 
+```bash
+# Sur mon poste : la même commande
+mise run build-all
+```
+
 </div>
 <div>
 
 ```yaml
-# .github/workflows/pages.yml
+# GitHub Actions : .github/workflows/pages.yml
 steps:
   - uses: actions/checkout@v7
   - uses: jdx/mise-action@v5
   - run: mise run build-all
 ```
 
-```bash
-# Sur mon poste : la même commande
-mise run build-all
+```yaml
+# GitLab CI : .gitlab-ci.yml
+build:
+  image: ghcr.io/jdx/mise:2026.12.6-debian
+  variables:
+    MISE_DATA_DIR: $CI_PROJECT_DIR/.mise
+  cache:
+    key: { files: [mise.toml, mise.lock] }
+    paths: [.mise/installs/]
+  script:
+    - mise run build-all
 ```
 
 </div>
@@ -1198,7 +1211,10 @@ Repères : le repo de ces slides · mise-action installe mise, les tools, met en
 
 - `mise generate github-action --task ci --write` génère ce fichier.
 - Renovate sait mettre à jour `mise.toml` : les versions des tools arrivent en PR, comme les dépendances npm.
-- Changer de CI (GitLab, Jenkins…) = changer 3 lignes, pas réécrire le pipeline.
+- Changer de CI = changer l'enveloppe, pas le pipeline : la ligne utile reste `mise run build-all`.
+- GitLab : pas d'action officielle, on prend l'image officielle de mise (`ghcr.io/jdx/mise:<version>-debian`, avec curl, git et les certificats). `MISE_DATA_DIR` dans le projet, pour que le cache GitLab garde les tools entre deux jobs ; la clé de cache suit `mise.toml` et `mise.lock`. Exemple tiré de la doc mise (« Continuous integration › GitLab CI »).
+- Autre option GitLab : commiter `bin/mise` (`mise generate install-script`) et lancer `./bin/mise run build-all` sur n'importe quelle image Debian.
+- Le repo de démo (`mise/demo`) a les deux fichiers, GitHub et GitLab.
 -->
 
 ---
@@ -1297,6 +1313,48 @@ Repères : une action setup-* par langage → une seule · les scripts de CI dev
 -->
 
 ---
+layout: section
+---
+
+<p class="eyebrow">Démo</p>
+<h1>Pour de vrai</h1>
+
+<!--
+**⏱ Démo : ~10 min.** Scénario complet et commandes : `mise/demo/README.md`.
+
+Préparation : `./mise/demo/prepare.sh /tmp/mise-demo`, terminal en gros caractères, `mise activate` dans le shell. Avoir déjà lancé `mise install` une fois sur la machine (cache) : le réseau de salle n'aime pas Node + Python en direct.
+-->
+
+---
+
+<p class="eyebrow">Démo · mise/demo</p>
+<h1>La boutique : une API Node, un worker Python</h1>
+
+<div class="steps">
+<span class="n">1</span><b>Premier contact</b><span><code>mise install</code> refusé : il manque <code>API_TOKEN</code>, avec l'aide</span>
+<span class="n">2</span><b>Tools et env</b><span>Node 24 ici, Python 3.13 là, <code>mise x node@22</code>, le profil <code>staging</code></span>
+<span class="n">3</span><b>Les tasks</b><span>le cache <code>sources</code>, <code>deploy --help</code>, des tasks en fichiers, Node 22</span>
+<span class="n">4</span><b>Le monorepo</b><span>une branche, <code>--affected --affected-explain</code> : l'API seule, puis les deux</span>
+<span class="n">5</span><b>Deps et daemons</b><span><code>node_modules</code> supprimé et réinstallé tout seul, l'API en daemon</span>
+<span class="n">6</span><b>Bootstrap et CI</b><span><code>bin/mise</code>, <code>mise.lock</code>, GitHub Actions et GitLab CI</span>
+</div>
+
+<p class="fixline">Un repo, un <code>mise.toml</code> par projet : pas de Makefile, pas de <code>.envrc</code>, pas de <code>nvm use</code>.</p>
+
+<!--
+Repères : annoncer les étapes, puis basculer sur le terminal · le README a une section « Questions probables » avec la commande pour répondre en direct
+
+1. `mise install` → erreur « Required environment variable 'API_TOKEN' » + « Copie mise.local.toml.example… ». `cp`, relancer.
+2. `mise ls --current`, `node --version`, `cd apps/worker && python --version`, `mise x node@22 -- node --version`, `mise -E staging env | grep LOG_LEVEL`.
+3. `mise run //apps/api:build` deux fois (skipping), `mise run deploy --help`, `mise run deploy dev` (refusé), `mise run deploy staging --dry-run` (confirmation), `mise run rapport`, `mise run //apps/api:legacy-test`, `mise run check`.
+4. Branche `v2` qui touche l'API : `mise run --affected --affected-base main --affected-explain --dry-run test` → l'API seule. Branche qui touche `data/` → les deux.
+5. `rm -rf apps/api/node_modules && mise run //apps/api:test` : npm install relancé tout seul. `cd apps/api && mise daemons start api`, `curl localhost:3000/produits`, `mise daemons stop api`.
+6. `mise generate install-script --write bin/mise`, `mise lock`, puis montrer `.github/workflows/ci.yml` et `.gitlab-ci.yml`.
+
+Plan B si le réseau tombe : tout sauf l'étape 6 marche hors ligne une fois `mise install` fait.
+-->
+
+---
 class: q final
 ---
 
@@ -1343,8 +1401,28 @@ Repères : expérimental = activez en connaissance de cause · épinglez · la c
 
 ---
 
+<svg class="ring-bg" viewBox="0 0 600 600" aria-hidden="true">
+<defs>
+<linearGradient id="or" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7a4b0b"/><stop offset=".22" stop-color="#f7d77f"/><stop offset=".45" stop-color="#b07a12"/><stop offset=".62" stop-color="#fff0b3"/><stop offset=".82" stop-color="#c48a1a"/><stop offset="1" stop-color="#6b3f08"/>
+</linearGradient>
+<radialGradient id="braise" cx=".5" cy=".5" r=".5">
+<stop offset=".55" stop-color="#ff7a1a" stop-opacity="0"/><stop offset=".72" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
+</radialGradient>
+<filter id="feu" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<path id="inscription" d="M300,300 m-200,0 a200,200 0 1,1 400,0 a200,200 0 1,1 -400,0"/>
+</defs>
+<g transform="translate(0 120) scale(1 .6)">
+<circle cx="300" cy="300" r="290" fill="url(#braise)"/>
+<circle cx="300" cy="300" r="200" fill="none" stroke="url(#or)" stroke-width="58"/>
+<circle cx="300" cy="300" r="226" fill="none" stroke="#fff6d0" stroke-opacity=".45" stroke-width="3"/>
+<circle cx="300" cy="300" r="173" fill="none" stroke="#3b2205" stroke-opacity=".35" stroke-width="5"/>
+<text class="ring-txt" filter="url(#feu)"><textPath href="#inscription" textLength="1250" lengthAdjust="spacing">[tools] · [env] · [tasks] · [deps] · [daemons] · [hooks] · [bootstrap] · mise.lock ·</textPath></text>
+</g>
+</svg>
+
 <p class="eyebrow">Récapitulatif</p>
-<h1>Un fichier, toutes les casquettes</h1>
+<h1>Un fichier pour les contrôler tous !</h1>
 
 <table class="map">
 <thead><tr><th>Besoin</th><th>Avant</th><th>Avec mise</th><th>Statut</th></tr></thead>

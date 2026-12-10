@@ -1,0 +1,28 @@
+# L'API : Node 24, ses tasks, son install automatique et son daemon.
+
+[deps.npm]
+auto = true   # npm ci tout seul quand package-lock.json change
+
+[tasks.dev]
+description = "Lance l'API en local"
+run = "node --watch src/server.js"
+
+[tasks.test]
+description = "Tests de l'API"
+run = "node --test"
+
+[tasks.legacy-test]
+description = "Les mêmes tests, sur Node 22"
+tools = { node = "22" }
+env = { LOG_LEVEL = "debug" }
+run = ['echo "node $(node --version) · LOG_LEVEL=$LOG_LEVEL"', "node --test"]
+
+[tasks.build]
+description = "Construit dist/"
+sources = ["src/**/*.js", "package.json"]
+outputs = ["dist/**"]
+run = "node scripts/build.js"
+
+[daemons.api]
+run = "exec node src/server.js"
+ready_http = "http://localhost:3000/health"

@@ -1,0 +1,6 @@
+[
+  { "id": 1, "nom": "Couteau d'office", "prix": 24.9, "stock": 12 },
+  { "id": 2, "nom": "Planche en hêtre", "prix": 39, "stock": 4 },
+  { "id": 3, "nom": "Fouet inox", "prix": 12.5, "stock": 0 },
+  { "id": 4, "nom": "Cocotte 24 cm", "prix": 119, "stock": 3 }
+]

@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+//MISE description="Rapport du catalogue (Node, dans un fichier à part)"
+//MISE depends=["db:seed"]
+import { readFileSync } from "node:fs";
+
+const produits = JSON.parse(readFileSync(process.env.CATALOGUE, "utf8"));
+const rupture = produits.filter((p) => p.stock === 0).map((p) => p.nom);
+console.log(`${produits.length} produits, en rupture : ${rupture.join(", ") || "aucun"}`);

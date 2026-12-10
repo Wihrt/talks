@@ -1,0 +1,67 @@
+# La démo du talk « mise : est-ce que ça peut le faire ? OUI. »
+# Un petit monorepo : une API Node (apps/api) et un worker Python (apps/worker).
+# Tout ce dont le projet a besoin est dans ce fichier, et dans ceux de apps/*.
+
+min_version = "2026.12.0"
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/*"]
+lockfile = true   # un seul mise.lock, à la racine
+
+# Le graphe des projets, pour --affected (sans workspace npm ou uv à lire)
+[monorepo.projects."custom:api"]
+root = "apps/api"
+
+[monorepo.projects."custom:worker"]
+root = "apps/worker"
+
+[settings]
+experimental = true   # [deps] et [daemons]
+
+# ── Tools ─────────────────────────────────────────────────────
+[tools]
+node = "24"                 # core
+"npm:prettier" = "3"        # backend npm : un CLI, sans package.json
+
+# ── Env ───────────────────────────────────────────────────────
+[env]
+APP_NAME = "boutique"
+LOG_LEVEL = "info"
+CATALOGUE = "{{config_root}}/data/produits.json"
+API_PORT = "3000"
+# Obligatoire : la valeur va dans mise.local.toml (jamais commité)
+API_TOKEN = { required = "Copie mise.local.toml.example en mise.local.toml" }
+
+# ── Tasks ─────────────────────────────────────────────────────
+[tasks.lint]
+description = "Vérifie le formatage de tout le repo"
+run = "prettier --check apps data"
+
+[tasks.fmt]
+description = "Formate tout le repo"
+run = "prettier --write apps data"
+
+[tasks.check]
+description = "Lint et tests de tous les projets, en parallèle"
+depends = ["lint", "//...:test"]
+run = "echo 'Tout est vert.'"
+
+[tasks.deploy]
+description = "Déploie (pour de faux)"
+depends = ["//apps/api:build"]
+confirm = "Déployer {{usage.env}} ?"
+usage = '''
+arg "<env>" help="La cible" {
+  choices "staging" "prod"
+}
+flag "--dry-run" help="Affiche sans rien faire"
+'''
+run = '''
+echo "Déploiement de $APP_NAME en $usage_env (dry-run=${usage_dry_run:-false})"
+echo "API_TOKEN chargé : $([ -n "$API_TOKEN" ] && echo oui) · LOG_LEVEL=$LOG_LEVEL · port $API_PORT"
+'''
+
+# ── Hooks ─────────────────────────────────────────────────────
+[hooks]
+enter = "echo \"Bienvenue dans $APP_NAME : mise tasks pour voir ce qu'on peut faire\""

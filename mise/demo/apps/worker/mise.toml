@@ -1,0 +1,15 @@
+# Le worker : Python, son venv créé tout seul, ses tasks.
+
+[tools]
+python = "3.13"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.run]
+description = "Calcule la valeur du stock"
+run = "python stock.py"
+
+[tasks.test]
+description = "Tests du worker"
+run = "python -m unittest -v"
