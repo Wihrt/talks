@@ -1,7 +1,7 @@
 # GitLab CI : même chose, avec l'image officielle de mise.
 # API_TOKEN : à déclarer dans Settings > CI/CD > Variables (masquée).
 check:
-  image: ghcr.io/jdx/mise:2026.12.6-debian
+  image: ghcr.io/jdx/mise:2026.12.7-debian
   variables:
     MISE_DATA_DIR: $CI_PROJECT_DIR/.mise
     MISE_CACHE_DIR: $CI_PROJECT_DIR/.mise/cache
