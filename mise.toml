@@ -1,6 +1,6 @@
 [tools]
 node = "24"
-aube = "v2.11.3"
+aube = "v2.13.0"
 
 [tasks.install]
 description = "Installe les dépendances (Slidev, thème, Chromium pour l'export)"
